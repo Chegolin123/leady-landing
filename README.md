@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Leady — лендинг SaaS-продукта
 
-## Getting Started
+Публичная витрина SaaS для ботов-администраторов: тарифы, оформление подписки,
+активация бота по токену и отдельные страницы под ниши — салоны, риелторы,
+автосервис.
 
-First, run the development server:
+**Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Framer Motion · React Three Fiber**
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+![Скриншот](docs/screenshot.png)
+
+## Что внутри
+
+| Маршрут | Назначение |
+|---|---|
+| `/` | Главная: hero, возможности, как работает, тарифы, FAQ, финальный CTA |
+| `/checkout` | Оформление подписки, тариф берётся из query-параметра |
+| `/activate` | Активация бота: токен + компания, запрос уходит через свой API-роут |
+| `/salons`, `/realtor`, `/autoservice` | Посадочные под ниши |
+| `/how-it-works`, `/contacts` | Объяснение продукта и контакты |
+| `/offer`, `/privacy` | Оферта и политика — обязательная часть для приёма платежей |
+
+## Архитектура
+
+```
+src/
+├── app/                  # маршруты App Router, layout, not-found
+│   └── api/bots/activate # серверный прокси к бэкенду
+├── components/           # Hero, Pricing, FAQ, CTA, Navbar, Footer…
+│   └── ThreeBackground   # WebGL-фон на R3F
+└── content/
+    ├── tariffs.ts        # тарифы: цены, лимиты, id
+    └── marketing.ts      # тексты, CTA, контакты поддержки
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Два решения, которые здесь важнее остального:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Контент отдельно от компонентов.** Цены и тексты лежат в `src/content/`, а не
+  в разметке. Одна цена используется в hero, тарифах и checkout — она не может
+  разъехаться между тремя местами.
+- **Активация бота — через серверный route.** Браузер не ходит на бэкенд напрямую:
+  один контракт, нет CORS, ошибки бэкенда приводятся к понятному тексту.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Запуск
 
-## Learn More
+```bash
+npm install
+npm run dev     # http://localhost:3000
+npm run build
+npm run start
+```
 
-To learn more about Next.js, take a look at the following resources:
+Переменные окружения:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Переменная | Зачем |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | канонический адрес сайта: OG-теги, sitemap, ссылки |
+| `NEXT_PUBLIC_API_URL` | адрес бэкенда для активации бота |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 3D и анимации
 
-## Deploy on Vercel
+Фон — сцена на React Three Fiber с ограничением `dpr` до 1.5: на Retina-экранах
+картинка остаётся чёткой, а видеокарта не рендерит в 3× пикселя. Микроанимации
+интерфейса — Framer Motion, без библиотек потяжелее.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Что дальше
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [ ] `prefers-reduced-motion`: отключать параллакс и анимации для тех, кто просил
+- [ ] Lighthouse-прогон в CI и бюджет на размер бандла
+- [ ] Вынести посадочные под ниши в один шаблон с данными
+
+## Лицензия
+
+Код приватного продукта. Репозиторий открыт для показа реализации; переиспользование
+текстов и фирменных материалов — по согласованию.
